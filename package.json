@@ -1,0 +1,20 @@
+{
+  "name": "trueclaim-deploy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deployment tooling for the TrueClaim ClaimAdjudicator intelligent contract on GenLayer Bradbury.",
+  "scripts": {
+    "deploy": "tsx scripts/deploy.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "genlayer-js": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "dotenv": "^16.4.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

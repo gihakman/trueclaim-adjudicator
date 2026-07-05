@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+.venv*
+node_modules/
+dist/
+*.log
+artifacts/
+.pytest_cache/
+__pycache__/
+*.tsbuildinfo
+
+# internal design spec — must never be published
+dapp-*.md
+
+# project-specific
+deploy/deployed.json
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+frontend/dist/
+
+# agent config and internal notes - not part of the product
+.kiro/
+memory.md
+progress.md
