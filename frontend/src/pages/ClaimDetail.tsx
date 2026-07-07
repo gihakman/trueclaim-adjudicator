@@ -4,12 +4,11 @@ import { VerdictBadge } from "../components/VerdictBadge";
 import type { Claim } from "../lib/types";
 import {
   challengeClaim,
-  connectWallet,
   fetchClaim,
   IPFS_GATEWAY,
   isConfigured,
-  type Wallet,
 } from "../lib/genlayer";
+import { useWallet } from "../lib/wallet";
 import { NotConfigured } from "../components/NotConfigured";
 
 interface Props {
@@ -17,9 +16,9 @@ interface Props {
 }
 
 export function ClaimDetail({ claimId }: Props) {
+  const { wallet, connect } = useWallet();
   const [claim, setClaim] = useState<Claim | null>(null);
   const [error, setError] = useState("");
-  const [wallet, setWallet] = useState<Wallet | null>(null);
   const [extra, setExtra] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -52,10 +51,10 @@ export function ClaimDetail({ claimId }: Props) {
     }
     setBusy(true);
     try {
-      let w = wallet;
+      const w = wallet ?? (await connect());
       if (!w) {
-        w = await connectWallet();
-        setWallet(w);
+        setStatus("Connect a wallet to appeal.");
+        return;
       }
       setStatus("Submitting appeal. Validators are re-adjudicating the claim.");
       await challengeClaim(w, claimId, cids);

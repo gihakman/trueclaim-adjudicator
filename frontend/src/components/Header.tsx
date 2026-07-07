@@ -1,6 +1,7 @@
 import { Logo } from "./Logo";
 import { GithubIcon } from "./GithubIcon";
 import { REPO_URL } from "../lib/genlayer";
+import { useWallet, shortAddr } from "../lib/wallet";
 
 export type Route = "docs" | "registry" | "brands" | "submit" | "claim";
 
@@ -17,6 +18,8 @@ const NAV: { key: Route; label: string; hash: string }[] = [
 ];
 
 export function Header({ route, go }: Props) {
+  const { wallet, connect, disconnect, connecting } = useWallet();
+
   return (
     <header className="site-header">
       <div className="shell row">
@@ -40,6 +43,29 @@ export function Header({ route, go }: Props) {
               {n.label}
             </a>
           ))}
+
+          {wallet ? (
+            <span className="wallet-chip" title={wallet.address}>
+              <span className="dot-live" />
+              <span className="mono">{shortAddr(wallet.address)}</span>
+              <button
+                className="wallet-disconnect"
+                onClick={disconnect}
+                title="Disconnect wallet"
+              >
+                Disconnect
+              </button>
+            </span>
+          ) : (
+            <button
+              className="btn ghost btn-sm"
+              onClick={() => connect()}
+              disabled={connecting}
+            >
+              {connecting ? "Connecting…" : "Connect wallet"}
+            </button>
+          )}
+
           <a
             className="icon-link"
             href={REPO_URL}

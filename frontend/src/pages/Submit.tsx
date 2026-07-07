@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import type { Brand } from "../lib/types";
 import {
-  connectWallet,
   fetchBrands,
   isAuthorized,
   submitClaim,
   isConfigured,
-  type Wallet,
 } from "../lib/genlayer";
+import { useWallet, shortAddr } from "../lib/wallet";
 import { NotConfigured } from "../components/NotConfigured";
 
 interface Props {
@@ -15,7 +14,7 @@ interface Props {
 }
 
 export function Submit({ go }: Props) {
-  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const { wallet, connect } = useWallet();
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandId, setBrandId] = useState("");
   const [authorized, setAuthorized] = useState<boolean | null>(null);
@@ -38,15 +37,6 @@ export function Submit({ go }: Props) {
 
   if (!isConfigured()) return <NotConfigured />;
 
-  async function onConnect() {
-    setStatus("");
-    try {
-      setWallet(await connectWallet());
-    } catch (e: any) {
-      setStatus("Error: " + String(e?.message ?? e));
-    }
-  }
-
   async function onSubmit() {
     setStatus("");
     setTx("");
@@ -59,11 +49,8 @@ export function Submit({ go }: Props) {
 
     setBusy(true);
     try {
-      let w = wallet;
-      if (!w) {
-        w = await connectWallet();
-        setWallet(w);
-      }
+      const w = wallet ?? (await connect());
+      if (!w) return setStatus("Connect a wallet to submit.");
       setStatus(
         "Submitting. Validators are fetching the evidence and adjudicating the claim. This takes a moment.",
       );
@@ -106,11 +93,9 @@ export function Submit({ go }: Props) {
             Wallet
           </div>
           {wallet ? (
-            <span className="pill-addr">
-              connected {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
-            </span>
+            <span className="pill-addr">connected {shortAddr(wallet.address)}</span>
           ) : (
-            <button className="btn ghost" onClick={onConnect}>
+            <button className="btn ghost btn-sm" onClick={() => connect()}>
               Connect wallet
             </button>
           )}
@@ -126,16 +111,7 @@ export function Submit({ go }: Props) {
             id="brand"
             value={brandId}
             onChange={(e) => setBrandId(e.target.value)}
-            style={{
-              width: "100%",
-              background: "var(--ink)",
-              border: "1px solid var(--line-strong)",
-              borderRadius: "var(--radius)",
-              color: "var(--fg)",
-              fontFamily: "var(--mono)",
-              fontSize: 14,
-              padding: "10px 12px",
-            }}
+            className="select"
           >
             <option value="">Select a brand…</option>
             {brands.map((b) => (

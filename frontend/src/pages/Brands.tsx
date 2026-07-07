@@ -3,7 +3,6 @@ import type { Brand } from "../lib/types";
 import {
   addAttestor,
   authorizeWallet,
-  connectWallet,
   fetchBrands,
   isAttestor,
   registerBrand,
@@ -12,6 +11,7 @@ import {
   isConfigured,
   type Wallet,
 } from "../lib/genlayer";
+import { useWallet, shortAddr } from "../lib/wallet";
 import { NotConfigured } from "../components/NotConfigured";
 
 interface Props {
@@ -19,13 +19,12 @@ interface Props {
 }
 
 export function Brands({ go }: Props) {
+  const { wallet, connect } = useWallet();
   const [brands, setBrands] = useState<Brand[] | null>(null);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
   const [attestor, setAttestor] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // register form
   const [bId, setBId] = useState("");
   const [bName, setBName] = useState("");
   const [bDomain, setBDomain] = useState("");
@@ -42,28 +41,21 @@ export function Brands({ go }: Props) {
     if (isConfigured()) load();
   }, []);
 
-  if (!isConfigured()) return <NotConfigured />;
+  useEffect(() => {
+    if (wallet) isAttestor(wallet.address).then(setAttestor).catch(() => setAttestor(false));
+    else setAttestor(false);
+  }, [wallet]);
 
-  async function onConnect() {
-    setStatus("");
-    try {
-      const w = await connectWallet();
-      setWallet(w);
-      setAttestor(await isAttestor(w.address));
-    } catch (e: any) {
-      setStatus("Error: " + String(e?.message ?? e));
-    }
-  }
+  if (!isConfigured()) return <NotConfigured />;
 
   async function run(label: string, fn: (w: Wallet) => Promise<string>) {
     setStatus("");
     setBusy(true);
     try {
-      let w = wallet;
+      const w = wallet ?? (await connect());
       if (!w) {
-        w = await connectWallet();
-        setWallet(w);
-        setAttestor(await isAttestor(w.address));
+        setStatus("Connect a wallet first.");
+        return;
       }
       setStatus(label + ": submitting transaction.");
       await fn(w);
@@ -91,11 +83,10 @@ export function Brands({ go }: Props) {
       <div style={{ marginTop: 16 }}>
         {wallet ? (
           <span className="pill-addr">
-            {attestor ? "attestor" : "connected"} {wallet.address.slice(0, 6)}…
-            {wallet.address.slice(-4)}
+            {attestor ? "attestor" : "connected"} {shortAddr(wallet.address)}
           </span>
         ) : (
-          <button className="btn ghost" onClick={onConnect}>
+          <button className="btn ghost btn-sm" onClick={() => connect()}>
             Connect wallet
           </button>
         )}
@@ -109,27 +100,15 @@ export function Brands({ go }: Props) {
           <div className="grid cols-3">
             <div>
               <label>Brand id</label>
-              <input
-                placeholder="acme-eco"
-                value={bId}
-                onChange={(e) => setBId(e.target.value)}
-              />
+              <input placeholder="acme-eco" value={bId} onChange={(e) => setBId(e.target.value)} />
             </div>
             <div>
               <label>Display name</label>
-              <input
-                placeholder="Acme Eco"
-                value={bName}
-                onChange={(e) => setBName(e.target.value)}
-              />
+              <input placeholder="Acme Eco" value={bName} onChange={(e) => setBName(e.target.value)} />
             </div>
             <div>
               <label>Domain</label>
-              <input
-                placeholder="acme-eco.example"
-                value={bDomain}
-                onChange={(e) => setBDomain(e.target.value)}
-              />
+              <input placeholder="acme-eco.example" value={bDomain} onChange={(e) => setBDomain(e.target.value)} />
             </div>
           </div>
           <div style={{ marginTop: 14 }}>
@@ -272,11 +251,7 @@ function BrandCard(props: {
         <div style={{ marginTop: 12 }}>
           <label>Authorize a wallet</label>
           <div style={{ display: "flex", gap: 8 }}>
-            <input
-              placeholder="0x..."
-              value={addr}
-              onChange={(e) => setAddr(e.target.value)}
-            />
+            <input placeholder="0x..." value={addr} onChange={(e) => setAddr(e.target.value)} />
             <button
               className="btn ghost"
               disabled={busy || !addr.trim()}
