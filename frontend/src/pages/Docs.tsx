@@ -25,7 +25,7 @@ export function Docs({ go }: Props) {
         <p className="lede">
           TrueClaim reads a brand's evidence, scores how well it supports the
           claim, and records a verdict on GenLayer. The verdict comes from a
-          network of independent AI validators that must agree, not from one
+          network of independent validators that must agree, not from one
           auditor you have to trust. Anyone can read it. Anyone can challenge it.
         </p>
         <div className="hero-spectrum panel">
@@ -35,7 +35,7 @@ export function Docs({ go }: Props) {
           <Spectrum score={82} />
           <p className="muted" style={{ marginBottom: 0, marginTop: 14 }}>
             Every claim resolves to one of five bins. Validators reach consensus
-            on the bin, not the exact number, so independent AI runs can differ
+            on the bin, not the exact number, so independent LLM runs can differ
             slightly and still agree on the verdict.
           </p>
         </div>
@@ -122,7 +122,7 @@ export function Docs({ go }: Props) {
               <h3>Validators agree on the bin</h3>
               <p className="muted">
                 Each validator re-runs the assessment and votes. Consensus is on
-                the verdict bin, so small differences between AI runs do not
+                the verdict bin, so small differences between LLM runs do not
                 break agreement. A disagreement rotates the work to a new leader.
               </p>
             </div>

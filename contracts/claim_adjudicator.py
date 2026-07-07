@@ -2,7 +2,7 @@
 
 # TrueClaim - ClaimAdjudicator
 #
-# Decentralized AI adjudication of corporate sustainability claims, with an
+# Decentralized adjudication of corporate sustainability claims, with an
 # attestor-managed brand registry that authorizes who may submit claims for a
 # brand.
 #

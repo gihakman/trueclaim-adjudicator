@@ -1,7 +1,7 @@
 # TrueClaim
 
 Evidence-based verification of corporate sustainability claims, adjudicated by a
-decentralized network of AI validators on [GenLayer](https://genlayer.com).
+decentralized network of validators on [GenLayer](https://genlayer.com).
 
 A brand submits a sustainability claim and the evidence behind it (pinned to
 IPFS). A GenLayer Intelligent Contract fetches each document, has an LLM score
@@ -38,7 +38,7 @@ and squatting.
 submitted it. The contract retrieves the evidence from IPFS, an LLM scores it
 0-100, and validators independently re-derive the result and agree on the
 verdict bin under GenLayer's Optimistic Democracy. Consensus is on the bin, not
-the raw number, so small differences between AI runs still converge.
+the raw number, so small differences between LLM runs still converge.
 
 Every claim resolves to one of five bins:
 
